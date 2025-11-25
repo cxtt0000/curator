@@ -5,7 +5,7 @@ _target_: curator.model.NeuralNetworkPotential
 
 representation:
   readout:
-    _target_: curator.layer.AtomwiseNN
+    _target_: curator.layer.MACEAtomwiseNN
     in_features: ${..num_features}
     out_features: 2
     output_keys:
@@ -14,7 +14,7 @@ representation:
       aggregation_mode: sum
     - key: atomic_charge
       per_atom: false
-      aggregation_mode: null
+      aggregation_mode: none
 input_modules:
   - _target_: curator.layer.PairwiseDistance
     compute_neighbor_list: False

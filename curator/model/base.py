@@ -300,7 +300,7 @@ class LitNNP(pl.LightningModule):
     def training_step(self, batch: Dict, batch_idx: List[int]) -> torch.Tensor:
         pred = self.model(batch)
         pred.update({k: v for k, v in batch.items() if k not in pred.keys()})
-
+        
         # calculate loss, metrics
         # unscale batch because loss will be calculated with normalized units
         unscaled_batch = batch
@@ -314,7 +314,9 @@ class LitNNP(pl.LightningModule):
         scaled_pred = pred
         for layer in self.rescale_layers[::-1]:
             scaled_pred = layer.scale(scaled_pred, force_process=True)
-        
+        # print('---------------------TEST---------------------')        
+        # print(scaled_pred['energy'])
+        # print(batch['energy'])
         all_metrics = {}
         for output in self.outputs:
             for k, v in output.calculate_metrics(scaled_pred, batch, 'train').items():
@@ -345,7 +347,11 @@ class LitNNP(pl.LightningModule):
         loss_dict, num_abs_dict = self.loss_fn(unscaled_pred, unscaled_batch, 'val')
         for k in loss_dict.keys():
             self.log(k, loss_dict[k].detach().cpu().item(), batch_size=num_abs_dict[k], on_step=True, on_epoch=True, prog_bar=True, sync_dist=True) 
-        
+        # print('\n\n---------------------TEST---------------------\n\n')        
+        # print(unscaled_batch['energy'])
+        # print(unscaled_pred['energy'])
+        # print(batch['energy'])
+        # print(pred['energy'])
         # nothing need to be scaled for calculating metrics        
         all_metrics = {}
         for output in self.outputs:

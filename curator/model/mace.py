@@ -215,7 +215,7 @@ class MACE(nn.Module):
         
         node_feat = data[properties.node_feat]
         node_feat_list = []
-        
+        # i_layer = 0
         for interaction, product in zip(
             self.interactions, self.products
         ):
@@ -232,10 +232,14 @@ class MACE(nn.Module):
                 node_attrs=data[properties.node_attr],
             )
             node_feat_list.append(node_feat)
+            # print(i_layer, node_feat.shape, sc.shape if sc is not None else None)
+            # i_layer += 1
         
         node_feat_list = torch.cat(node_feat_list, dim=-1)
         data[properties.node_feat] = node_feat_list
 
+        # print(node_feat_list)
+        # print(node_feat_list.shape)
         # get properties
         data = self.readout(data)
 

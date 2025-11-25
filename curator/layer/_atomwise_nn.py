@@ -78,6 +78,7 @@ class AtomwiseNN(nn.Module):
     ):
         super().__init__(*args, **kwargs)
 
+        self.out_features = out_features
         if isinstance(in_features, str):
             in_features = o3.Irreps(in_features)
         if isinstance(out_features, str):
@@ -266,6 +267,7 @@ class MACEAtomwiseNN(AtomwiseNN):
             self.readouts.append(Dense(self.hidden_irreps, self.out_features, activation=None, use_e3nn=True))
 
         self.readouts.append(self.readout_mlp)
+        # print(self.readouts)
         self.in_features_list.append(self.hidden_irreps[0].dim)
 
     def _compute(self, input: torch.Tensor, index: Optional[torch.Tensor] = None) -> properties.Type:
@@ -274,6 +276,7 @@ class MACEAtomwiseNN(AtomwiseNN):
         out_list = []
         for readout, node_feat in zip(self.readouts, node_feat_list):
             out_list.append(readout(node_feat))
+            # print(node_feat.shape)
     
         out = torch.sum(torch.stack(out_list, dim=0), dim=0)
         return out
